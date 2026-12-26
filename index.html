@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlitzeeBall — Free Arcade Breakout in a Sphere | PeachTree Apps</title>
+<meta name="description" content="BlitzeeBall by PeachTree Apps: a free browser arcade game. Breakout turned inside out — free the creatures sealed inside 372 containers, ride a platform around the whole sphere, and don't let the last ball slip out the gap.">
+<link rel="icon" href="assets/peachtree-apps-logo-fullcircle.png">
+<style>
+:root{--bg:#070714;--panel:#10101f;--panel2:#16162a;--line:rgba(255,255,255,.09);--txt:#f2f1ff;--mut:#b9b7d6;--dim:#8b89ad;--acc:#a3e635;--acc2:#38bdf8;--gold:#ffd34d;--red:#ff5252}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 50% -8%,#1d1d3d 0%,var(--bg) 55%) fixed,var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;line-height:1.55}
+a{color:var(--acc2)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 70px}
+header.top{display:flex;align-items:center;gap:14px;padding:22px 0 6px}
+header.top img{width:52px;height:52px;object-fit:contain}
+header.top .brand{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--mut)}
+header.top .brand b{color:var(--txt);font-size:16px;letter-spacing:.02em}
+.hero{text-align:center;padding:44px 0 10px}
+.hero h1{font-size:clamp(46px,9vw,84px);margin:0;font-weight:900;letter-spacing:-.02em;background:linear-gradient(92deg,#fff 10%,var(--acc) 48%,var(--acc2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{font-size:clamp(17px,2.6vw,22px);color:var(--mut);max-width:640px;margin:14px auto 6px}
+.hero .free{display:inline-block;margin:16px 0 4px;background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.45);color:var(--acc);font-weight:800;letter-spacing:.22em;font-size:12.5px;padding:7px 16px;border-radius:999px}
+.playbtn{display:inline-block;margin:22px auto 8px;background:var(--acc);color:#0c0c22;font-weight:900;font-size:21px;letter-spacing:.02em;padding:18px 52px;border-radius:999px;text-decoration:none;box-shadow:0 12px 44px rgba(163,230,53,.35);transition:transform .15s,filter .15s}
+.playbtn:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.07)}
+.hero .small{color:var(--dim);font-size:13.5px}
+.creatures{display:flex;justify-content:center;gap:6px;margin:30px auto 4px;flex-wrap:wrap}
+.creatures img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+h2{font-size:clamp(26px,4.4vw,36px);font-weight:900;margin:64px 0 6px;letter-spacing:-.01em}
+h2 .k{display:block;font-size:11.5px;letter-spacing:.3em;color:var(--acc);font-weight:700;margin-bottom:8px}
+.lede{color:var(--mut);max-width:720px;margin:0 0 22px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;counter-reset:rule}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px 58px;position:relative}
+.rule::before{counter-increment:rule;content:counter(rule);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.4);color:var(--acc);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+.rule h3{margin:2px 0 5px;font-size:16.5px}
+.rule p{margin:0;color:var(--mut);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.card img{width:104px;height:104px;object-fit:contain;margin:2px auto 8px;display:block}
+.card .lvl{font-size:11px;letter-spacing:.26em;color:var(--acc2);font-weight:800}
+.card h3{margin:4px 0 5px;font-size:17px}
+.card p{margin:0;color:var(--mut);font-size:13.5px}
+.card .hp{color:var(--gold);font-weight:700;font-size:12.5px;letter-spacing:.06em}
+.coin{width:76px;height:76px;margin:16px auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffe98a,#f5b921 55%,#b97e06);border:4px solid #8a5f04;box-shadow:inset 0 0 0 5px rgba(255,233,138,.55),0 10px 22px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-weight:900;color:#7a5203;font-size:30px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;gap:18px;align-items:flex-start}
+.fcard img{width:92px;height:92px;object-fit:contain;flex:none}
+.fcard h3{margin:0 0 5px;font-size:17.5px}
+.fcard p{margin:0;color:var(--mut);font-size:14.5px}
+.fcard .big{color:var(--red);font-weight:900;letter-spacing:.04em}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.mat{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mat img{width:100%;height:110px;object-fit:cover;display:block}
+.mat div{padding:13px 16px 15px}
+.mat h3{margin:0 0 3px;font-size:16px}
+.mat p{margin:0;color:var(--mut);font-size:13.5px}
+.cta{text-align:center;margin:70px 0 0;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:38px 22px}
+.cta h2{margin:0 0 8px}
+.cta p{color:var(--mut);margin:0}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:13.5px}
+footer img{width:38px;height:38px;object-fit:contain}
+footer .sp{flex:1}
+.token{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <img src="assets/peachtree-apps-logo-fullcircle.png" alt="PeachTree Apps logo">
+  <div class="brand"><b>PeachTree Apps</b><br>INDIE GAMES &amp; SOFTWARE</div>
+</header>
+
+<section class="hero">
+  <h1>BlitzeeBall</h1>
+  <p class="tag">Breakout, turned inside out. Hundreds of creatures are sealed inside containers packed into a giant sphere — smash them free with a ricocheting ball, ride your platform around the <b>entire rim</b>, and never let the last ball slip out the gap.</p>
+  <div class="free">100% FREE TO PLAY</div>
+  <br>
+  <a class="playbtn" href="game.html" data-spotmeacoin>▶ PLAY GAME NOW</a>
+  <p class="small">No download. No sign-up. No ads in your way. Plays right in your browser — desktop or phone.</p>
+  <div class="creatures">
+    <img src="assets/fish.png" alt="Goldfish">
+    <img src="assets/parrot.png" alt="Parrot">
+    <img src="assets/spider.png" alt="Spider">
+    <img src="assets/fly.png" alt="Fly">
+    <img src="assets/ladybug.png" alt="Ladybug">
+    <img src="assets/mouse.png" alt="Mouse">
+  </div>
+</section>
+
+<h2><span class="k">THE RULES</span>How to play</h2>
+<p class="lede">One sphere, one ball (to start), one platform — and 372 sealed containers between you and the next level. Everything you need to know:</p>
+<div class="rules">
+  <div class="rule"><h3>Your platform rides the whole rim</h3><p>Move the mouse (or drag on touch) and the platform races around the <b>entire circumference</b> of the sphere, as fast as you move. Chase a ball anywhere on the rim and bounce it back at the angle you want — where the ball strikes the platform steers where it goes.</p></div>
+  <div class="rule"><h3>The gap is the only way out</h3><p>The sphere is solid except for one gap at the bottom. If a ball reaches the gap and your platform isn't covering it, the ball is gone. With several balls flying, only the <b>last</b> ball costs you — lose that one and you lose a life.</p></div>
+  <div class="rule"><h3>Lives</h3><p>You start with <b>3 lives</b>. Losing your last ball at 0 lives ends the run. Clear a level and you earn a life back, up to 5. Your final score is waiting on the game-over screen.</p></div>
+  <div class="rule"><h3>Clear every container to pass</h3><p>Each level packs <b>372 sealed containers</b> into the sphere. You never know what's inside until it breaks. Smash every last one to clear the level — fireworks, a fresh platform, and the next level auto-launches.</p></div>
+  <div class="rule"><h3>Containers respawn — 11 seconds</h3><p>Broken containers don't stay broken. After <b>11 seconds</b> a destroyed container comes back at full strength (watch for its flickering ghost outline just before it returns). Clear the whole wall inside the window or the level never ends.</p></div>
+  <div class="rule"><h3>Seven levels, then it loops — harder</h3><p>Beat all seven levels and the run doesn't end: <b>Cycle 2, 3, 4…</b> begin with your score and lives intact, the balls faster and your platform shorter every single level. How deep can you go?</p></div>
+</div>
+
+<h2><span class="k">THE SEVEN LEVELS</span>What's sealed inside</h2>
+<p class="lede">Every level is one container type and one surprise. Freed birds keep flying inside the sphere — clip one with the ball for a <b>+150</b> bonus. Fish and bugs panic and tumble out. Coins are worth <b>+250</b> if your platform catches them.</p>
+<div class="grid">
+  <div class="card"><img src="assets/fish.png" alt="Goldfish"><div class="lvl">LEVEL 1</div><h3>Glass Cubes → Goldfish</h3><p>Crystal cubes crack in a single hit. The fish flop out and fall — your warm-up.</p><p class="hp">1 HIT</p></div>
+  <div class="card"><div class="coin">$</div><div class="lvl">LEVEL 2</div><h3>Bricks → Gold Coins</h3><p>No creature in these — just treasure. Catch the falling coins on your platform.</p><p class="hp">2 HITS</p></div>
+  <div class="card"><img src="assets/parrot.png" alt="Parrot"><div class="lvl">LEVEL 3</div><h3>Wooden Crates → Parrots</h3><p>Parrots burst out and fly laps around the sphere. Wing one for +150.</p><p class="hp">2 HITS</p></div>
+  <div class="card"><img src="assets/spider.png" alt="Spider"><div class="lvl">LEVEL 4</div><h3>Aluminum Balls → Spiders</h3><p>Crumpled metal wads. Spiders scurry out and drop from the wreckage.</p><p class="hp">2 HITS</p></div>
+  <div class="card"><img src="assets/fly.png" alt="Fly"><div class="lvl">LEVEL 5</div><h3>Soap Bubbles → Flies</h3><p>One touch pops them. The flies panic in every direction at once.</p><p class="hp">1 HIT</p></div>
+  <div class="card"><img src="assets/ladybug.png" alt="Ladybug"><div class="lvl">LEVEL 6</div><h3>Watermelons → Ladybugs</h3><p>Thick green rinds take a beating before the ladybugs spill out.</p><p class="hp">2 HITS</p></div>
+  <div class="card"><img src="assets/mouse.png" alt="Mouse"><div class="lvl">LEVEL 7</div><h3>Steel Pipes → Mice</h3><p>The final wall. Every pipe cracks progressively — some take three hits, some four.</p><p class="hp">3–4 HITS</p></div>
+</div>
+
+<h2><span class="k">POWERUPS</span> Catch the falling drops</h2>
+<p class="lede">Breaking containers shakes loose falling powerups. Catch them with your platform — miss, and they're gone.</p>
+<div class="feat">
+  <div class="fcard"><img src="assets/bullet.png" alt="Bullet"><div><h3>Ball Multipliers — 1x to 4x</h3><p>The classic drop: each catch adds balls, up to <b>96 balls</b> in play at once. Balls bounce off each other, so a full sphere is beautiful chaos. The run only ends when the <i>last</i> ball escapes.</p></div></div>
+  <div class="fcard"><img src="assets/bullet.png" alt="Bullet"><div><h3>The Blast Family</h3><p><b>Blast 'Em</b> turns your platform into a gun for 10 seconds. Catch one and the rest unlock for the run: <b>2X Blast</b> (twin bullets), <b>3X Blast</b> and <b>4X Blast</b> — each rarer than the last. Bullets crack containers and can even wing a parrot.</p></div></div>
+  <div class="fcard"><img src="assets/tnt.png" alt="TNT crate"><div><h3>Cannon Fire</h3><p>A huge iron cannonball every 2 seconds that <b>plows straight through</b> containers — 3 damage to everything in its path, with a deep cannon boom and a shake you'll feel.</p></div></div>
+  <div class="fcard"><img src="assets/tnt.png" alt="TNT crate"><div><h3>The TNT Crate — <span class="big">KABOOM!!</span></h3><p>Stuck on a level for over <b>3 minutes</b>? A giant TNT crate starts drifting down (and another every 4 minutes after). Catch it and <span class="big">KABOOM!!</span> — every container in the sphere vaporizes and the level is yours.</p></div></div>
+</div>
+
+<h2><span class="k">PLATFORM MATERIALS</span>A new platform every level</h2>
+<p class="lede">Clear a level and your next platform is built from a different material — each with its own bounce and its own sound. It also gets a little shorter every level, so late-cycle runs get spicy.</p>
+<div class="mats">
+  <div class="mat"><img src="assets/tex-wood.jpg" alt="Wood platform"><div><h3>Wood</h3><p>Standard, honest knock. ×1.0 ball speed.</p></div></div>
+  <div class="mat"><img src="assets/tex-steel.jpg" alt="Steel platform"><div><h3>Steel</h3><p>Brushed stainless with a bright ping. ×1.22 — noticeably livelier.</p></div></div>
+  <div class="mat"><img src="assets/tex-lead.jpg" alt="Lead platform"><div><h3>Lead</h3><p>Heavy and dead. A soft thud that tames the ball to ×0.78.</p></div></div>
+  <div class="mat"><img src="assets/tex-rubber.jpg" alt="Rubber platform"><div><h3>Rubber</h3><p>Smooth matte pink with a cartoon boing. ×1.35 — hold on tight.</p></div></div>
+</div>
+
+<div class="cta">
+  <h2>Ready when you are.</h2>
+  <p>Free forever. Your score, your lives, your bragging rights.</p>
+  <a class="playbtn" href="game.html" data-spotmeacoin>▶ PLAY GAME NOW</a>
+</div>
+
+<footer>
+  <img src="assets/peachtree-apps-logo-fullcircle.png" alt="PeachTree Apps logo">
+  <span><b>BlitzeeBall</b> © 2026 PeachTree Apps. Free to play.</span>
+  <span class="sp"></span>
+  <span>More from us: <a href="https://peachtreeapps.dev">peachtreeapps.dev</a></span>
+</footer>
+
+</div>
+<script>
+window.SpotMeACoinConfig = {
+  projectName: 'BlitzeeBall',
+  byline: 'by PeachTree Apps',
+  message: 'BlitzeeBall is free to play — no downloads, no sign-ups. If it earns a place in your rotation, a small crypto donation helps keep it free, maintained, and improving. Tap Continue to play.',
+  accent: '#a3e635',
+  shows: 2,
+  coins: {
+    btc: 'bc1q2ucvr8n0gq7vv8hvalx4f0jtfye6fuul4fdmql',
+    eth: '0x429c54E62a1eDEf3d9C7B6e58C1f040a6Baf95f3',
+    xrp: 'raGwWMSBXhFhgK8vQ1cMzYvZufNdjJ6TmU'
+  }
+};
+</script>
+<script src="spotmeacoin.js"></script>
+</body>
+</html>
