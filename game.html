@@ -40,7 +40,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 #againBtn:hover{filter:brightness(1.08)}
 </style></head><body><div class="wrap">
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1>
-<details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second, shorter platform joins the rim 180° across — past 2,500,000 a third, shorter still, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a></p></details>
+<details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a></p></details>
 <div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 3</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
 <div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button></div>
 <div class="row">
@@ -105,8 +105,8 @@ function platPattern(mat){ const t=TEX[mat]; if(!t||!t.complete||!t.naturalWidth
 function sprOr(img,emoji,s){ if(img&&img.complete&&img.naturalWidth){ ctx.drawImage(img,-s/2,-s/2,s,s); return; } ctx.font=(s*0.55)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(emoji,0,2); }
 function paddleHalf(){ const idx=(cycle-1)*7+(level-1); return Math.max(0.09, 0.36*Math.pow(0.87,idx)); }
 function platList(){ const h=paddleHalf();
- if(platCount>=3) return [{a:paddleA,half:h},{a:paddleA+2.0944,half:h*0.4},{a:paddleA-2.0944,half:h*0.2}];
- if(platCount>=2) return [{a:paddleA,half:h},{a:paddleA+Math.PI,half:h*0.4}];
+ if(platCount>=3) return [{a:paddleA,half:h},{a:paddleA+2.0944,half:h*0.5},{a:paddleA-2.0944,half:h*0.7}];
+ if(platCount>=2) return [{a:paddleA,half:h},{a:paddleA+Math.PI,half:h*0.5}];
  return [{a:paddleA,half:h}]; }
 function platCover(ang,pad){ for(const p of platList()) if(Math.abs(angDiff(ang,p.a))<p.half+(pad||0)) return p; return null; }
 let AC=null,MG=null;
@@ -357,16 +357,19 @@ function step(now){
     const rvn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
     if(rvn<0){ a.vx+=rvn*nx; a.vy+=rvn*ny; b.vx-=rvn*nx; b.vy-=rvn*ny; } } }
   if(blastT>0){ blastT-=dt; fireT-=dt;
-   if(fireT<=0){ fireT=0.13; const a=paddleA, sp=720;
+   if(fireT<=0){ fireT=0.13; const sp=720;
     const offs={1:[0],2:[-11,11],3:[-16,0,16],4:[-21,-7,7,21]}[blastMode]||[0];
-    for(const off of offs){ const jit=(Math.random()*0.1-0.05);
-     bullets.push({x:CX+Math.cos(a)*(R-26)+Math.cos(a+Math.PI/2)*off, y:CY+Math.sin(a)*(R-26)+Math.sin(a+Math.PI/2)*off,
-      vx:-Math.cos(a+jit)*sp, vy:-Math.sin(a+jit)*sp, r:9}); }
+    for(const p of platList()){ const a=p.a;
+     for(const off of offs){ const jit=(Math.random()*0.1-0.05);
+      bullets.push({x:CX+Math.cos(a)*(R-26)+Math.cos(a+Math.PI/2)*off, y:CY+Math.sin(a)*(R-26)+Math.sin(a+Math.PI/2)*off,
+       vx:-Math.cos(a+jit)*sp, vy:-Math.sin(a+jit)*sp, r:9}); } }
     sfx.shot(); } }
   if(cannonT>0){ cannonT-=dt; cannonFireT-=dt;
-   if(cannonFireT<=0){ cannonFireT=2; const a=paddleA;
-    cannons.push({x:CX+Math.cos(a)*(R-42), y:CY+Math.sin(a)*(R-42), vx:-Math.cos(a)*520, vy:-Math.sin(a)*520, r:20, hit:new Set()});
-    sfx.cannon(); shake=Math.max(shake,6); burst(CX+Math.cos(a)*(R-30),CY+Math.sin(a)*(R-30),'#ffb84d',10); } }
+   if(cannonFireT<=0){ cannonFireT=2;
+    for(const p of platList()){ const a=p.a;
+     cannons.push({x:CX+Math.cos(a)*(R-42), y:CY+Math.sin(a)*(R-42), vx:-Math.cos(a)*520, vy:-Math.sin(a)*520, r:20, hit:new Set()});
+     burst(CX+Math.cos(a)*(R-30),CY+Math.sin(a)*(R-30),'#ffb84d',10); }
+    sfx.cannon(); shake=Math.max(shake,6); } }
   for(const c of cannons.slice()){
    c.x+=c.vx*dt; c.y+=c.vy*dt;
    if(boxAlive&&!c.boxDone&&Math.abs(c.x-CX)<BOX_HALF+c.r&&Math.abs(c.y-CY)<BOX_HALF+c.r){ c.boxDone=true; boxHit(c.x,c.y); burst(c.x,c.y,'#ffb84d',8); }
