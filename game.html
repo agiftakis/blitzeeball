@@ -226,7 +226,7 @@ document.addEventListener('pointerdown',()=>{ if(trackWanted&&!muted) tryPlayTra
 document.addEventListener('keydown',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
 function blockHP(L){ if(L.kind==='pipe')return 3+Math.floor(Math.random()*2); return L.hp; }
 function buildLevel(n){
- level=n; const L=LEVELS[n-1]; blocks=[];birds=[];fallers=[];powerups=[];coins=[];particles=[];balls=[];bullets=[];blastT=0;cannons=[];cannonT=0;blastMode=1;levelTime=0;nextTntAt=180;kaboomFlag=false;kaboomT=0;flashT=0;state='ready';
+ level=n; const L=LEVELS[n-1]; blocks=[];birds=[];fallers=[];powerups=[];coins=[];particles=[];balls=[];bullets=[];blastT=0;cannons=[];cannonT=0;blastMode=1;levelTime=0;nextTntAt=180;kaboomFlag=false;kaboomT=0;flashT=0;state='ready'; nextLaserAt=playTime+60+Math.random()*30; nextBonusAt=playTime+120+Math.random()*60;
  const sx=27,sy=24,cr=R*0.86; let row=0;
  for(let y=-cr;y<=cr;y+=sy,row++){
   const off=(row%2)?sx/2:0;
