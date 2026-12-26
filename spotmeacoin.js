@@ -285,6 +285,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 
   function init(userCfg) {
     if (initialized) return;
+    if (userCfg && userCfg.enabled === false) return; // site-level kill switch: popup paused when config sets enabled:false
     cfg = {
       projectName: 'this project',
       byline: '',
