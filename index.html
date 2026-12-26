@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BlitzeeBall — Free Arcade Breakout in a Sphere | PeachTree Apps</title>
 <meta name="description" content="BlitzeeBall by PeachTree Apps: a free browser arcade game. Breakout turned inside out — free the creatures sealed inside 372 containers, ride a platform around the whole sphere, and don't let the last ball slip out the gap.">
-<link rel="icon" href="assets/peachtree-apps-logo-fullcircle.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/logo-icon.png">
+<link rel="apple-touch-icon" href="assets/logo-icon.png">
 <style>
 :root{--bg:#070714;--panel:#10101f;--panel2:#16162a;--line:rgba(255,255,255,.09);--txt:#f2f1ff;--mut:#b9b7d6;--dim:#8b89ad;--acc:#a3e635;--acc2:#38bdf8;--gold:#ffd34d;--red:#ff5252}
 *{box-sizing:border-box}
@@ -19,6 +21,7 @@ header.top .brand{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(
 header.top .brand b{color:var(--txt);font-size:16px;letter-spacing:.02em}
 .hero{text-align:center;padding:44px 0 10px}
 .hero h1{font-size:clamp(46px,9vw,84px);margin:0;font-weight:900;letter-spacing:-.02em;background:linear-gradient(92deg,#fff 10%,var(--acc) 48%,var(--acc2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 img.gamelogo{width:min(660px,94%);height:auto;display:block;margin:0 auto}
 .hero .tag{font-size:clamp(17px,2.6vw,22px);color:var(--mut);max-width:640px;margin:14px auto 6px}
 .hero .free{display:inline-block;margin:16px 0 4px;background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.45);color:var(--acc);font-weight:800;letter-spacing:.22em;font-size:12.5px;padding:7px 16px;border-radius:999px}
 .playbtn{display:inline-block;margin:22px auto 8px;background:var(--acc);color:#0c0c22;font-weight:900;font-size:21px;letter-spacing:.02em;padding:18px 52px;border-radius:999px;text-decoration:none;box-shadow:0 12px 44px rgba(163,230,53,.35);transition:transform .15s,filter .15s}
@@ -72,7 +75,7 @@ footer .sp{flex:1}
 </header>
 
 <section class="hero">
-  <h1>BlitzeeBall</h1>
+  <h1><img class="gamelogo" src="assets/logo.png" alt="BlitzeeBall"></h1>
   <p class="tag">Breakout, turned inside out. Hundreds of creatures are sealed inside containers packed into a giant sphere — smash them free with a ricocheting ball, ride your platform around the <b>entire rim</b>, and never let the last ball slip out the gap.</p>
   <div class="free">100% FREE TO PLAY</div>
   <br>
