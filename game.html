@@ -30,9 +30,9 @@ button.on{background:#2e7d5b;border-color:#46b183}
 #lives{border-color:#9e3a5c;box-shadow:0 0 0 1px rgba(251,113,133,.16),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 @media (min-width:900px){
  .wrap{max-width:1240px}
- h1{font-size:30px}
- .hlogo{height:76px;width:76px;vertical-align:-22px;border-radius:18px}
- .stage{width:min(1000px,max(560px,calc(100vh - 185px)));margin:0 auto}
+ h1{font-size:27px}
+ .hlogo{height:56px;width:56px;vertical-align:-16px;border-radius:14px}
+ .stage{width:min(1040px,calc(100vw - 24px),calc(100vh - 154px));margin:0 auto}
  .hud{justify-content:center}
 }
 .stage{position:relative;line-height:0}
@@ -413,11 +413,11 @@ function step(now){
  for(const f of fallers){ f.vy=Math.min(430,f.vy+700*dt); f.y+=f.vy*dt; f.phase+=dt*26; }
  fallers=fallers.filter(f=>f.y<CY+R+44);
  for(const e of escapers){ e.t+=dt; e.phase+=dt*7;
-  if(e.kind==='bird'){ e.y-=165*dt; e.x+=e.dir*36*dt+Math.sin(e.phase)*44*dt; }
-  else if(e.kind==='fly'){ e.y-=205*dt; e.x+=Math.sin(e.phase*2.6)*170*dt; }
-  else if(e.kind==='fish'){ e.y+=185*dt; e.x+=Math.sin(e.phase)*40*dt; }
-  else { e.y+=128*dt; e.x+=Math.sin(e.phase*1.5)*58*dt; } }
- escapers=escapers.filter(e=>Math.hypot(e.x-CX,e.y-CY)<R+50);
+  if(e.kind==='bird'){ e.y-=225*dt; e.x+=e.dir*40*dt+Math.sin(e.phase)*44*dt; }
+  else if(e.kind==='fly'){ e.y-=275*dt; e.x+=Math.sin(e.phase*2.6)*180*dt; }
+  else if(e.kind==='fish'){ e.y+=240*dt; e.x+=Math.sin(e.phase*1.9)*56*dt; }
+  else { e.y+=172*dt; e.x+=Math.sin(e.phase*1.5)*58*dt; } }
+ escapers=escapers.filter(e=>e.x>-48&&e.x<W+48&&e.y>-48&&e.y<H+48);
  for(const p of particles){ p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;p.life-=dt; }
  particles=particles.filter(p=>p.life>0);
  draw(now); requestAnimationFrame(step);
