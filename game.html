@@ -218,7 +218,12 @@ function laserCrackle(){ if(muted)return; try{ ac(); const t=AC.currentTime;
  const n2=nsrc(0.05,2.2), f2=AC.createBiquadFilter(), g2=AC.createGain();
  f2.type='highpass'; f2.frequency.value=2600; g2.gain.value=0.035;
  n2.connect(f2).connect(g2).connect(AC.destination); n2.start(t+0.02); }catch(e){} }
-function startTrack(){ try{ if(TRACK.paused) TRACK.play().catch(()=>{}); }catch(e){} }
+let trackWanted=false;
+function tryPlayTrack(){ try{ if(TRACK.paused) TRACK.play().catch(()=>{}); }catch(e){} }
+function startTrack(){ trackWanted=true; tryPlayTrack(); }
+TRACK.addEventListener('canplay',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
+document.addEventListener('pointerdown',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
+document.addEventListener('keydown',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
 function blockHP(L){ if(L.kind==='pipe')return 3+Math.floor(Math.random()*2); return L.hp; }
 function buildLevel(n){
  level=n; const L=LEVELS[n-1]; blocks=[];birds=[];fallers=[];powerups=[];coins=[];particles=[];balls=[];bullets=[];blastT=0;cannons=[];cannonT=0;blastMode=1;levelTime=0;nextTntAt=180;kaboomFlag=false;kaboomT=0;flashT=0;state='ready';
