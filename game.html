@@ -38,14 +38,24 @@ button.on{background:#2e7d5b;border-color:#46b183}
 .stage{position:relative;line-height:0}
 #againBtn{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);display:none;background:#a3e635;color:#0c0c22;border:none;font-family:inherit;font-size:21px;font-weight:900;letter-spacing:.03em;padding:16px 42px;border-radius:999px;cursor:pointer;box-shadow:0 14px 44px rgba(163,230,53,.45);z-index:5}
 #againBtn:hover{filter:brightness(1.08)}
+#pauseBtn{background:linear-gradient(180deg,#1e2c66,#0c1533);border:1px solid #3a4f9e;border-radius:999px;padding:9px 16px;font-weight:800;letter-spacing:.02em;box-shadow:0 0 0 1px rgba(125,211,252,.10),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+#pauseBtn:hover{filter:brightness(1.18)}
+#pauseBtn.on{background:linear-gradient(180deg,#7a5b12,#4a3708);border-color:#a98a2d;color:#ffe9a8}
+#pauseOverlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,6,20,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:18px;z-index:6;line-height:1.25}
+#pauseOverlay .pbox{text-align:center;padding:22px 16px;max-width:92%}
+#pauseOverlay .ptitle{font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:.14em;color:#fff;text-shadow:0 0 18px rgba(56,189,248,.85),0 0 44px rgba(163,230,53,.40);margin-bottom:20px;overflow-wrap:anywhere}
+#resumeBtn{background:#a3e635;color:#0c0c22;border:none;font-family:inherit;font-size:19px;font-weight:900;letter-spacing:.03em;padding:14px 40px;border-radius:999px;cursor:pointer;box-shadow:0 14px 44px rgba(163,230,53,.45)}
+#resumeBtn:hover{filter:brightness(1.08)}
+#pauseOverlay .phint{margin-top:15px;font-size:12.5px;color:#bcd2ff;opacity:.85;letter-spacing:.04em}
 </style></head><body><div class="wrap">
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1>
-<details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. The gold vault at the center is a mystery — nobody knows which creature is locked inside until it bursts, and when it does a SUPER BALL ROUND seals the gap while six red super balls tear through everything for 10 seconds and a whole swarm of creatures escapes. Catch the ⭐ PLATFORM BONUS for a free extra platform, and the 🔷 LASER BLAST to melt whatever your beam touches. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a></p></details>
+<details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. The gold vault at the center is a mystery — nobody knows which creature is locked inside until it bursts, and when it does a SUPER BALL ROUND seals the gap while six red super balls tear through everything for 10 seconds and a whole swarm of creatures escapes. Catch the ⭐ PLATFORM BONUS for a free extra platform, and the 🔷 LASER BLAST to melt whatever your beam touches. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a> Need a breather? Hit <b>⏸ Pause</b> (or press P / Esc) — everything freezes exactly where it is, music included, and the game auto-pauses if you switch tabs.</p></details>
 <div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 3</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
-<div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button></div>
+<div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Press P or Esc to resume</div></div></div></div>
 <div class="row">
 <button id="start">▶ Launch ball</button>
 <button id="restart">↻ Restart level</button>
+<button id="pauseBtn" type="button">⏸ Pause</button>
 <button id="mute">🔊 Sound on</button>
 </div>
 <p class="note" id="msg">Welcome to BlitzeeBall! Seven levels of sealed containers — clear them all before they respawn, catch the powerups, and whatever you do, don’t let the last ball out the gap. Tap Launch when you’re ready.</p>
@@ -219,14 +229,14 @@ function laserCrackle(){ if(muted)return; try{ ac(); const t=AC.currentTime;
  f2.type='highpass'; f2.frequency.value=2600; g2.gain.value=0.035;
  n2.connect(f2).connect(g2).connect(AC.destination); n2.start(t+0.02); }catch(e){} }
 let trackWanted=false;
-function tryPlayTrack(){ try{ if(TRACK.paused) TRACK.play().catch(()=>{}); }catch(e){} }
+function tryPlayTrack(){ if(paused)return; try{ if(TRACK.paused) TRACK.play().catch(()=>{}); }catch(e){} }
 function startTrack(){ trackWanted=true; tryPlayTrack(); }
 TRACK.addEventListener('canplay',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
 document.addEventListener('pointerdown',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
 document.addEventListener('keydown',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
 function blockHP(L){ if(L.kind==='pipe')return 3+Math.floor(Math.random()*2); return L.hp; }
 function buildLevel(n){
- level=n; const L=LEVELS[n-1]; blocks=[];birds=[];fallers=[];powerups=[];coins=[];particles=[];balls=[];bullets=[];blastT=0;cannons=[];cannonT=0;blastMode=1;levelTime=0;nextTntAt=180;kaboomFlag=false;kaboomT=0;flashT=0;state='ready'; nextLaserAt=playTime+60+Math.random()*30; nextBonusAt=playTime+120+Math.random()*60;
+ level=n; const L=LEVELS[n-1]; blocks=[];birds=[];fallers=[];powerups=[];coins=[];particles=[];balls=[];bullets=[];blastT=0;cannons=[];cannonT=0;blastMode=1;levelTime=0;nextTntAt=180;kaboomFlag=false;kaboomT=0;flashT=0;state='ready'; nextLaserAt=playTime+60+Math.random()*30; nextBonusAt=playTime+120+Math.random()*60; if(paused){ paused=false; setPausedUI(); }
  const sx=27,sy=24,cr=R*0.86; let row=0;
  for(let y=-cr;y<=cr;y+=sy,row++){
   const off=(row%2)?sx/2:0;
@@ -354,8 +364,20 @@ function loseBall(ball){
  else { $('msg').textContent='Last ball slipped out. '+lives+' lives left — tap Launch.'+(stripped?' An extra platform is gone — '+platCount+' left.':''); buildLevel(level); }
 }
 let prev=performance.now();
+let paused=false;
+const pauseOverlayEl=$('pauseOverlay'), pauseBtnEl=$('pauseBtn');
+function setPausedUI(){ pauseOverlayEl.style.display=paused?'flex':'none'; pauseBtnEl.textContent=paused?'▶ Resume':'⏸ Pause'; pauseBtnEl.classList.toggle('on',paused); }
+function pauseGame(){ if(paused||state==='gameover')return; paused=true; setPausedUI(); try{ TRACK.pause(); }catch(e){} try{ if(AC)AC.suspend(); }catch(e){} }
+function resumeGame(){ if(!paused)return; paused=false; setPausedUI(); prev=performance.now(); try{ if(AC&&AC.state==='suspended')AC.resume(); }catch(e){} if(trackWanted&&!muted)tryPlayTrack(); }
+function togglePause(){ if(paused)resumeGame(); else pauseGame(); }
+pauseBtnEl.addEventListener('click',togglePause);
+$('resumeBtn').addEventListener('click',resumeGame);
+document.addEventListener('keydown',e=>{ if(e.repeat)return; const k=(e.key||'').toLowerCase(); if(k==='p'||k==='escape')togglePause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)pauseGame(); });
+window.addEventListener('blur',()=>pauseGame());
 function step(now){
  const dt=Math.min(0.033,(now-prev)/1000); prev=now;
+ if(paused){ draw(now); requestAnimationFrame(step); return; }
  if(kaboomT>0)kaboomT-=dt; if(flashT>0)flashT-=dt;
  paddleA+=angDiff(targetA,paddleA)*(1-Math.exp(-dt*28));
  for(const e of escapers){ e.t+=dt; e.phase+=dt*7;
