@@ -40,7 +40,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 #againBtn:hover{filter:brightness(1.08)}
 </style></head><body><div class="wrap">
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1>
-<details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a></p></details>
+<details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second, shorter platform joins the rim 180° across — past 2,500,000 a third, shorter still, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a></p></details>
 <div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 3</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
 <div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button></div>
 <div class="row">
@@ -58,6 +58,7 @@ let W=720,H=720,CX=360,CY=350,R=322;
 let level=1,score=0,lives=3,muted=false,state='ready',shake=0,musicOn=false;
 let celebT=0,autoT=0,overT=0,finalScore=0,fwT=0,platformMat='standard';
 let paddleA=Math.PI/2,targetA=Math.PI/2;
+let platTier=1,platCount=1;
 const GAP_HALF=0.52, MAXBALLS=96;
 let balls=[],blocks=[],birds=[],fallers=[],powerups=[],coins=[],particles=[],bullets=[];
 let blastT=0,fireT=0,cycle=1,blastMode=1,blastUnlocked=false,cannonT=0,cannonFireT=0,cannons=[];
@@ -103,6 +104,11 @@ function platPattern(mat){ const t=TEX[mat]; if(!t||!t.complete||!t.naturalWidth
  return PAT[mat]; }
 function sprOr(img,emoji,s){ if(img&&img.complete&&img.naturalWidth){ ctx.drawImage(img,-s/2,-s/2,s,s); return; } ctx.font=(s*0.55)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(emoji,0,2); }
 function paddleHalf(){ const idx=(cycle-1)*7+(level-1); return Math.max(0.09, 0.36*Math.pow(0.87,idx)); }
+function platList(){ const h=paddleHalf();
+ if(platCount>=3) return [{a:paddleA,half:h},{a:paddleA+2.0944,half:h*0.4},{a:paddleA-2.0944,half:h*0.2}];
+ if(platCount>=2) return [{a:paddleA,half:h},{a:paddleA+Math.PI,half:h*0.4}];
+ return [{a:paddleA,half:h}]; }
+function platCover(ang,pad){ for(const p of platList()) if(Math.abs(angDiff(ang,p.a))<p.half+(pad||0)) return p; return null; }
 let AC=null,MG=null;
 function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MG=AC.createGain(); MG.gain.value=0.5; MG.connect(AC.destination);} if(AC.state==='suspended')AC.resume(); return AC; }
 function tone(f0,f1,dur,type,gain,when,dest){ if(muted)return; try{ ac(); const t=(when||AC.currentTime); const o=AC.createOscillator(),g=AC.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur); g.gain.setValueAtTime(gain||0.08,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(dest||AC.destination); o.start(t); o.stop(t+dur+0.02);}catch(e){} }
@@ -189,7 +195,9 @@ function launch(){ if(state!=='ready')return; const L=LEVELS[level-1],a=-Math.PI
 function hud(){ $('level').textContent=LEVELS[level-1].name; $('score').textContent='Score '+score;
  $('inplay').textContent='Balls '+balls.length; $('lives').textContent='Lives '+lives;
  $('left').textContent='Containers '+blocks.filter(b=>b.alive).length;
- $('plat').textContent='Platform: '+MATS[platformMat].label; }
+ $('plat').textContent='Platform: '+MATS[platformMat].label+(platCount>1?' ×'+platCount:'');
+ if(score>=2500000&&platTier<3){ platTier=3; platCount=3; sfx.clear(); $('msg').textContent='🏆 2,500,000 POINTS! A THIRD platform joins the rim — all three move as one!'; }
+ else if(score>=1000000&&platTier<2){ platTier=2; platCount=2; sfx.clear(); $('msg').textContent='🏆 1,000,000 POINTS! A SECOND platform joins the rim, 180° across from yours!'; } }
 function angDiff(a,b){ let d=a-b; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; return d; }
 function burst(x,y,color,n,star){ for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*170;
  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.7,color,r:2+Math.random()*3,star:!!star});} if(particles.length>520)particles.splice(0,particles.length-520); }
@@ -280,10 +288,10 @@ function levelTransition(){
 function loseBall(ball){
  balls=balls.filter(b=>b!==ball);
  if(balls.length>0){ hud(); return; }
- lives--; sfx.lose();
+ lives--; sfx.lose(); const stripped=platCount>1; if(stripped)platCount--;
  if(lives<0){ finalScore=score; state='gameover'; overT=2.6;
   $('msg').textContent='Game over — final score: '+finalScore+'. Hit PLAY AGAIN to run it back!'; }
- else { $('msg').textContent='Last ball slipped out. '+lives+' lives left — tap Launch.'; buildLevel(level); }
+ else { $('msg').textContent='Last ball slipped out. '+lives+' lives left — tap Launch.'+(stripped?' An extra platform is gone — '+platCount+' left.':''); buildLevel(level); }
 }
 let prev=performance.now();
 function step(now){
@@ -319,9 +327,9 @@ function step(now){
    const dx=ball.x-CX,dy=ball.y-CY,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
    if(d+ball.r>=R){
     const inGap=Math.abs(angDiff(ang,Math.PI/2))<GAP_HALF;
-    const onPaddle=Math.abs(angDiff(ang,paddleA))<paddleHalf();
-    if(onPaddle){
-     const off=angDiff(ang,paddleA)/paddleHalf(); let sp=Math.hypot(ball.vx,ball.vy);
+    const plat=platCover(ang,0);
+    if(plat){
+     const off=angDiff(ang,plat.a)/plat.half; let sp=Math.hypot(ball.vx,ball.vy);
      const M=MATS[platformMat];
      sp=Math.max(250,Math.min(1000,sp*M.mult));
      if(platformMat==='wood')sfx.knock(); else if(platformMat==='steel')sfx.ping();
@@ -391,7 +399,7 @@ function step(now){
   }
   for(const p of powerups){ p.y+=p.vy*dt; p.phase+=dt*4; p.x+=Math.sin(p.phase)*14*dt;
    const dx=p.x-CX,dy=p.y-CY,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
-   if(d>=(p.kind==='tnt'?R-52:R-30)&&Math.abs(angDiff(ang,paddleA))<paddleHalf()+0.05){ if(p.kind==='blast'){ blastUnlocked=true; blastMode=1; blastT=10; fireT=0; sfx.blastfan(); $('msg').textContent='💥 BLAST ’EM! Your platform is firing for 10 seconds — 2X Blast, 3X Blast, 4X Blast and Cannon Fire powerups are now unlocked!'; }
+   if(d>=(p.kind==='tnt'?R-52:R-30)&&platCover(ang,0.05)){ if(p.kind==='blast'){ blastUnlocked=true; blastMode=1; blastT=10; fireT=0; sfx.blastfan(); $('msg').textContent='💥 BLAST ’EM! Your platform is firing for 10 seconds — 2X Blast, 3X Blast, 4X Blast and Cannon Fire powerups are now unlocked!'; }
    else if(p.kind==='double'){ blastMode=2; blastT=10; fireT=0; sfx.blastfan(); $('msg').textContent='💥💥 2X BLAST! Twin bullets for 10 seconds!'; }
    else if(p.kind==='triple'){ blastMode=3; blastT=10; fireT=0; sfx.blastfan(); $('msg').textContent='💥💥💥 3X BLAST! Triple barrels for 10 seconds!'; }
    else if(p.kind==='quad'){ blastMode=4; blastT=10; fireT=0; sfx.blastfan(); $('msg').textContent='💥💥💥💥 4X BLAST! Quad barrels for 10 seconds!'; }
@@ -402,7 +410,7 @@ function step(now){
   }
   for(const c of coins){ c.y+=c.vy*dt; c.phase+=dt*5; c.x+=Math.sin(c.phase)*12*dt;
    const dx=c.x-CX,dy=c.y-CY,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
-   if(d>=R-30&&Math.abs(angDiff(ang,paddleA))<paddleHalf()+0.05){ score+=250; sfx.coin(); burst(c.x,c.y,'#ffd700',8); coins=coins.filter(x=>x!==c); hud(); }
+   if(d>=R-30&&platCover(ang,0.05)){ score+=250; sfx.coin(); burst(c.x,c.y,'#ffd700',8); coins=coins.filter(x=>x!==c); hud(); }
    else if(d>R+14){ coins=coins.filter(x=>x!==c); }
   }
  }
@@ -594,16 +602,18 @@ function draw(now){
  }
  const M=MATS[platformMat];
  ctx.lineCap='round';
- if(M.glow){ ctx.shadowColor=M.color; ctx.shadowBlur=M.glow; }
- ctx.strokeStyle='rgba(0,0,0,0.38)'; ctx.lineWidth=19;
- ctx.beginPath(); ctx.arc(CX,CY,R-9,paddleA-paddleHalf(),paddleA+paddleHalf()); ctx.stroke();
  const pat=platPattern(platformMat);
- if(pat){ try{ const dm=new DOMMatrix(); dm.translateSelf(CX,CY); dm.rotateSelf((paddleA-Math.PI/2)*57.29578); dm.translateSelf(-CX,-CY); pat.setTransform(dm); }catch(e){} ctx.strokeStyle=pat; }
- else ctx.strokeStyle=M.color;
- ctx.lineWidth=15;
- ctx.beginPath(); ctx.arc(CX,CY,R-9,paddleA-paddleHalf(),paddleA+paddleHalf()); ctx.stroke(); ctx.shadowBlur=0;
- ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.arc(CX,CY,R-15,paddleA-paddleHalf()*0.92,paddleA+paddleHalf()*0.92); ctx.stroke();
+ for(const p of platList()){
+  if(M.glow){ ctx.shadowColor=M.color; ctx.shadowBlur=M.glow; }
+  ctx.strokeStyle='rgba(0,0,0,0.38)'; ctx.lineWidth=19;
+  ctx.beginPath(); ctx.arc(CX,CY,R-9,p.a-p.half,p.a+p.half); ctx.stroke();
+  if(pat){ try{ const dm=new DOMMatrix(); dm.translateSelf(CX,CY); dm.rotateSelf((p.a-Math.PI/2)*57.29578); dm.translateSelf(-CX,-CY); pat.setTransform(dm); }catch(e){} ctx.strokeStyle=pat; }
+  else ctx.strokeStyle=M.color;
+  ctx.lineWidth=15;
+  ctx.beginPath(); ctx.arc(CX,CY,R-9,p.a-p.half,p.a+p.half); ctx.stroke(); ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(CX,CY,R-15,p.a-p.half*0.92,p.a+p.half*0.92); ctx.stroke();
+ }
  for(const ball of balls){ ctx.fillStyle='#ffffff'; ctx.shadowColor='#bfe9ff'; ctx.shadowBlur=14;
   ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,6.29); ctx.fill(); ctx.shadowBlur=0; }
  ctx.textAlign='center';
@@ -637,7 +647,7 @@ function pointer(e){ const r=cv.getBoundingClientRect();
  targetA=Math.atan2(y-CY,x-CX);
 }
 const againEl=document.getElementById('againBtn');
-function resetRun(){ level=1;score=0;lives=3;cycle=1;blastUnlocked=false;blastT=0;blastMode=1;cannonT=0;platformMat='standard'; againEl.style.display='none'; buildLevel(1); $('msg').textContent='New run — good luck!'; }
+function resetRun(){ level=1;score=0;lives=3;cycle=1;blastUnlocked=false;blastT=0;blastMode=1;cannonT=0;platformMat='standard'; platTier=1; platCount=1; againEl.style.display='none'; buildLevel(1); $('msg').textContent='New run — good luck!'; }
 againEl.addEventListener('click',()=>{ if(state==='gameover') resetRun(); });
 cv.addEventListener('pointermove',pointer);
 cv.addEventListener('pointerdown',e=>{pointer(e);launch();});
