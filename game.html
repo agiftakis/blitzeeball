@@ -830,7 +830,7 @@ function draw(now){
   const tipx=CX+Math.cos(la)*(R-68), tipy=CY+Math.sin(la)*(R-68);
   let ex=CX-Math.cos(la)*(R-6), ey=CY-Math.sin(la)*(R-6);
   if(superT<=0){ const ea=la+Math.PI;
-   if(Math.abs(angDiff(ea,Math.PI/2))<GAP_HALF||crackList.some(ca=>Math.abs(angDiff(ea,ca))<CRACK_HALF)){
+   if((Math.abs(angDiff(ea,Math.PI/2))<GAP_HALF||crackList.some(ca=>Math.abs(angDiff(ea,ca))<CRACK_HALF))&&!platCover(ea,0)){
     const bdx=-Math.cos(la), bdy=-Math.sin(la); let bt=1e9;
     if(bdx>0.001)bt=Math.min(bt,(W-tipx)/bdx); if(bdx<-0.001)bt=Math.min(bt,(0-tipx)/bdx);
     if(bdy>0.001)bt=Math.min(bt,(H-tipy)/bdy); if(bdy<-0.001)bt=Math.min(bt,(0-tipy)/bdy);
