@@ -330,8 +330,8 @@ function spawnJet(){ const dir=Math.random()<0.5?1:-1;
  jet={x:dir>0?-200:W+200, y:CY-R*0.52, vx:dir*560, dir, fired:false, targetA:a};
  jetRoar(); $('msg').textContent='✈️ A jet is screaming overhead…'; }
 function fireMissile(){ if(!jet)return; jet.fired=true; const tx=CX+Math.cos(jet.targetA)*R, ty=CY+Math.sin(jet.targetA)*R;
- const dx=tx-jet.x, dy=ty-jet.y, d=Math.hypot(dx,dy)||1, sp=840;
- missile={x:jet.x, y:jet.y+14, vx:dx/d*sp, vy:dy/d*sp, tx, ty, a:jet.targetA};
+ const dx=tx-jet.x, dy=ty-(jet.y+14);
+ missile={x:jet.x, y:jet.y+14, vx:dx/1.5, vy:dy/1.5, tx, ty, a:jet.targetA, t:0};
  missileWhoosh(); }
 function missileImpact(){ const m=missile; missile=null; crackList.push(m.a);
  const x=CX+Math.cos(m.a)*R, y=CY+Math.sin(m.a)*R;
@@ -485,8 +485,8 @@ function step(now){
   if(jet){ jet.x+=jet.vx*dt;
    if(!jet.fired&&((jet.dir>0&&jet.x>=CX-40)||(jet.dir<0&&jet.x<=CX+40))) fireMissile();
    if(jet.x<-240||jet.x>W+240) jet=null; }
-  if(missile){ missile.x+=missile.vx*dt; missile.y+=missile.vy*dt;
-   if(Math.hypot(missile.x-missile.tx,missile.y-missile.ty)<20) missileImpact(); }
+  if(missile){ missile.x+=missile.vx*dt; missile.y+=missile.vy*dt; missile.t+=dt;
+   if(missile.t>=1.5) missileImpact(); }
   for(const s of smokes){ s.t+=dt; s.x+=s.vx*dt; s.y+=s.vy*dt; s.vx*=0.98; s.vy=s.vy*0.98-6*dt; }
   smokes=smokes.filter(s=>s.t<s.life);
   if(platBonusT>0){ platBonusT-=dt; if(platBonusT<=0){ platBonusT=0; $('msg').textContent='⭐ Platform Bonus expired.'; hud(); } }
