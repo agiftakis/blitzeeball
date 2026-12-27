@@ -51,7 +51,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1>
 <details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. The gold vault at the center is a mystery — nobody knows which creature is locked inside until it bursts, and when it does a SUPER BALL ROUND seals the gap while six red super balls tear through everything for 10 seconds and a whole swarm of creatures escapes. Catch the ⭐ PLATFORM BONUS for a free extra platform, and the 🔷 LASER BLAST to melt whatever your beam touches. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a> Need a breather? Hit <b>⏸ Pause</b> (or press P / Esc, or simply <b>click the game itself</b> — left or right mouse button — to pause and resume) — everything freezes exactly where it is, music included, and the game auto-pauses if you switch tabs.</p></details>
 <div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 6</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
-<div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Click anywhere — or press P or Esc — to resume</div></div></div></div>
+<div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Hit ▶ RESUME — or click the game / press P or Esc — to resume</div></div></div></div>
 <div class="row">
 <button id="start">▶ Launch ball</button>
 <button id="restart">↻ Restart level</button>
@@ -415,7 +415,7 @@ function resumeGame(){ if(!paused)return; paused=false; setPausedUI(); prev=perf
 function togglePause(){ if(paused)resumeGame(); else pauseGame(); }
 pauseBtnEl.addEventListener('click',togglePause);
 $('resumeBtn').addEventListener('click',resumeGame);
-pauseOverlayEl.addEventListener('pointerdown',e=>{ if(e.target.closest('button'))return; if(e.button===0||e.button===2) resumeGame(); });
+pauseOverlayEl.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.target.closest('button'))return; if(e.button===0||e.button===2) resumeGame(); });
 pauseOverlayEl.addEventListener('contextmenu',e=>{ e.preventDefault(); });
 document.addEventListener('keydown',e=>{ if(e.repeat)return; const k=(e.key||'').toLowerCase(); if(k==='p'||k==='escape')togglePause(); });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden)pauseGame(); });
@@ -918,7 +918,7 @@ const againEl=document.getElementById('againBtn');
 function resetRun(){ level=1;score=0;lives=6;cycle=1;blastUnlocked=false;blastT=0;blastMode=1;cannonT=0;platformMat='standard'; platTier=1; platCount=1; playTime=0; nextBonusAt=150; nextLaserAt=75; nextJetAt=120; crackList=[]; jet=null; missile=null; smokes=[]; platBonusT=0; superT=0; superBalls=[]; if(laserT>0){ laserT=0; laserHumStop(); } againEl.style.display='none'; buildLevel(1); $('msg').textContent='New run — good luck!'; }
 againEl.addEventListener('click',()=>{ if(state==='gameover') resetRun(); });
 cv.addEventListener('pointermove',pointer);
-cv.addEventListener('pointerdown',e=>{ pointer(e); if(paused){ resumeGame(); return; } if(state==='playing'&&(e.button===0||e.button===2)){ pauseGame(); return; } launch(); });
+cv.addEventListener('pointerdown',e=>{ pointer(e); if(e.pointerType==='mouse'){ if(paused){ resumeGame(); return; } if(state==='playing'&&(e.button===0||e.button===2)){ pauseGame(); return; } } launch(); });
 cv.addEventListener('contextmenu',e=>{ e.preventDefault(); });
 $('start').onclick=launch;
 $('restart').onclick=()=>buildLevel(level);
