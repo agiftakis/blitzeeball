@@ -277,12 +277,12 @@ function freeCreature(b){
 function maybePowerup(x,y){
  const r=Math.random();
  const push=(kind,n)=>powerups.push({kind,x,y,vy:190,n,phase:Math.random()*6.28});
- if(r<0.025){ push('blast'); return; }
- if(blastUnlocked&&r<0.045){ push('double'); return; }
- if(blastUnlocked&&r<0.0575){ push('triple'); return; }
- if(blastUnlocked&&r<0.0675){ push('quad'); return; }
- if(blastUnlocked&&r<0.0805){ push('cannon'); return; }
- const base=blastUnlocked?0.0805:0.025;
+ if(r<0.0175){ push('blast'); return; }
+ if(blastUnlocked&&r<0.0315){ push('double'); return; }
+ if(blastUnlocked&&r<0.04025){ push('triple'); return; }
+ if(blastUnlocked&&r<0.04725){ push('quad'); return; }
+ if(blastUnlocked&&r<0.06025){ push('cannon'); return; }
+ const base=blastUnlocked?0.06025:0.0175;
  if(r>=base+0.0744)return;
  const roll=Math.random(); const n=roll<0.35?1:roll<0.65?2:roll<0.85?3:4;
  push('mult',n);
