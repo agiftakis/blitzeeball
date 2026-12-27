@@ -828,11 +828,18 @@ function draw(now){
  }
  if(laserT>0){ const la=paddleA, mx=CX+Math.cos(la)*(R-9), my=CY+Math.sin(la)*(R-9);
   const tipx=CX+Math.cos(la)*(R-68), tipy=CY+Math.sin(la)*(R-68);
+  let ex=CX-Math.cos(la)*(R-6), ey=CY-Math.sin(la)*(R-6);
+  if(superT<=0){ const ea=la+Math.PI;
+   if(Math.abs(angDiff(ea,Math.PI/2))<GAP_HALF||crackList.some(ca=>Math.abs(angDiff(ea,ca))<CRACK_HALF)){
+    const bdx=-Math.cos(la), bdy=-Math.sin(la); let bt=1e9;
+    if(bdx>0.001)bt=Math.min(bt,(W-tipx)/bdx); if(bdx<-0.001)bt=Math.min(bt,(0-tipx)/bdx);
+    if(bdy>0.001)bt=Math.min(bt,(H-tipy)/bdy); if(bdy<-0.001)bt=Math.min(bt,(0-tipy)/bdy);
+    ex=tipx+bdx*bt; ey=tipy+bdy*bt; } }
   const flick=0.75+Math.random()*0.45;
   ctx.save(); ctx.strokeStyle='rgba(56,189,248,0.35)'; ctx.lineWidth=13*flick; ctx.shadowColor='#38bdf8'; ctx.shadowBlur=24;
-  ctx.beginPath(); ctx.moveTo(tipx,tipy); ctx.lineTo(CX-Math.cos(la)*(R-6),CY-Math.sin(la)*(R-6)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tipx,tipy); ctx.lineTo(ex,ey); ctx.stroke();
   ctx.strokeStyle='rgba(190,242,255,0.95)'; ctx.lineWidth=4.5*flick; ctx.shadowBlur=12;
-  ctx.beginPath(); ctx.moveTo(tipx,tipy); ctx.lineTo(CX-Math.cos(la)*(R-6),CY-Math.sin(la)*(R-6)); ctx.stroke(); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(tipx,tipy); ctx.lineTo(ex,ey); ctx.stroke(); ctx.restore();
   ctx.save(); ctx.translate(mx,my); ctx.rotate(la-Math.PI/2);
   if(LASER_IMG.complete&&LASER_IMG.naturalWidth){ ctx.drawImage(LASER_IMG,-25,-68,50,68); }
   else { ctx.fillStyle='#2b3a55'; ctx.strokeStyle='#4dd8ff'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(-12,-58,24,50,5); ctx.fill(); ctx.stroke();
