@@ -75,7 +75,7 @@ let blastT=0,fireT=0,cycle=1,blastMode=1,blastUnlocked=false,cannonT=0,cannonFir
 let kaboomT=0,flashT=0,kaboomFlag=false,levelTime=0,nextTntAt=180;
 let superT=0,superAnnT=0,superBalls=[],playTime=0,nextBonusAt=150,platBonusT=0,platBonusMat='rubber',nextLaserAt=75,laserT=0,laserTickT=0,laserHum=null;
 let jet=null,missile=null,crackList=[],nextJetAt=120,smokes=[]; const CRACK_HALF=GAP_HALF*0.3;
-let boxHP=0,boxMax=0,boxAlive=false,boxShake=0,boxCannonHits=0,escapers=[]; const BOX_HALF=64;
+let boxHP=0,boxMax=0,boxAlive=false,boxShake=0,boxCannonHits=0,vaultHeat=0,boxLased=false,escapers=[]; const BOX_HALF=64;
 const LEVELS=[
  {name:'Level 1 · Glass cubes & goldfish',hp:1,speed:460,kind:'glass',box:500},
  {name:'Level 2 · Bricks & gold coins',hp:2,speed:490,kind:'brick',box:1000},
@@ -284,7 +284,7 @@ function buildLevel(n){
    blocks.push({x:CX+x,y:CY+y+yOff,r:12.5,hp,maxhp:hp,kind:L.kind,phase:Math.random()*6.28,alive:true,respawnT:0});
   }
  }
- superT=0; superBalls=[]; superAnnT=0; if(laserT>0){ laserT=0; laserHumStop(); } escapers=[]; boxMax=L.box+(cycle-1)*500; boxHP=boxMax; boxAlive=true; boxShake=0; boxCannonHits=0; resetBall(); hud();
+ superT=0; superBalls=[]; superAnnT=0; if(laserT>0){ laserT=0; laserHumStop(); } escapers=[]; boxMax=L.box+(cycle-1)*500; boxHP=boxMax; boxAlive=true; boxShake=0; boxCannonHits=0; vaultHeat=0; boxLased=false; resetBall(); hud();
 }
 function resetBall(){ balls=[{x:CX,y:CY+R*0.90,vx:0,vy:0,r:10}]; state='ready'; }
 function launch(){ if(state!=='ready')return; const L=LEVELS[level-1],a=-Math.PI/2+(Math.random()*0.5-0.25);
@@ -339,6 +339,24 @@ function boxHit(px,py){ if(!boxAlive)return; boxHP--; boxShake=Math.max(boxShake
  if(boxHP<=0) burstBox(); }
 function boxHitCannon(px,py){ if(!boxAlive)return; boxHP-=50; boxCannonHits++; boxShake=Math.max(boxShake,16); shake=Math.max(shake,10); sfx.clang(); burst(px,py,'#ffd166',14,true); burst(px,py,'#cfd6dd',10);
  if(boxHP<=0) burstBox(); }
+function rayBoxT(ox,oy,dx,dy){ let tmin=0,tmax=Infinity;
+ if(Math.abs(dx)<1e-9){ if(ox<CX-BOX_HALF||ox>CX+BOX_HALF)return -1; }
+ else { let t1=(CX-BOX_HALF-ox)/dx,t2=(CX+BOX_HALF-ox)/dx; if(t1>t2){ const q=t1; t1=t2; t2=q; } tmin=Math.max(tmin,t1); tmax=Math.min(tmax,t2); }
+ if(Math.abs(dy)<1e-9){ if(oy<CY-BOX_HALF||oy>CY+BOX_HALF)return -1; }
+ else { let t1=(CY-BOX_HALF-oy)/dy,t2=(CY+BOX_HALF-oy)/dy; if(t1>t2){ const q=t1; t1=t2; t2=q; } tmin=Math.max(tmin,t1); tmax=Math.min(tmax,t2); }
+ return tmax>=tmin? tmin : -1; }
+function laserBeam(){ const la=paddleA, ox=CX+Math.cos(la)*(R-68), oy=CY+Math.sin(la)*(R-68), dx=-Math.cos(la), dy=-Math.sin(la);
+ const tV=boxAlive? rayBoxT(ox,oy,dx,dy) : -1;
+ let ex,ey;
+ if(tV>=0){ ex=ox+dx*tV; ey=oy+dy*tV; }
+ else { ex=CX-Math.cos(la)*(R-6); ey=CY-Math.sin(la)*(R-6);
+  if(superT<=0){ const ea=la+Math.PI;
+   if((Math.abs(angDiff(ea,Math.PI/2))<GAP_HALF||crackList.some(ca=>Math.abs(angDiff(ea,ca))<CRACK_HALF))&&!platCover(ea,0)){
+    let bt=1e9;
+    if(dx>0.001)bt=Math.min(bt,(W-ox)/dx); if(dx<-0.001)bt=Math.min(bt,(0-ox)/dx);
+    if(dy>0.001)bt=Math.min(bt,(H-oy)/dy); if(dy<-0.001)bt=Math.min(bt,(0-oy)/dy);
+    ex=ox+dx*bt; ey=oy+dy*bt; } } }
+ return {ox,oy,dx,dy,tV,ex,ey}; }
 function spawnJet(){ const dir=Math.random()<0.5?1:-1;
  let a; do{ a=Math.random()*Math.PI*2; }while(Math.abs(angDiff(a,Math.PI/2))<GAP_HALF+0.5||crackList.some(ca=>Math.abs(angDiff(a,ca))<0.5));
  jet={x:dir>0?-200:W+200, y:CY-R*0.52, vx:dir*560, dir, fired:false, targetA:a};
@@ -440,6 +458,7 @@ function step(now){
  const cannonSlideTarget=(laserT>0&&cannonT>0)?54:0;
  cannonSlide+=(cannonSlideTarget-cannonSlide)*(1-Math.exp(-dt*11));
  if(Math.abs(cannonSlideTarget-cannonSlide)<0.05)cannonSlide=cannonSlideTarget;
+ if(laserT<=0||!boxAlive){ vaultHeat=Math.max(0,vaultHeat-dt); boxLased=false; }
  if(kaboomT>0)kaboomT-=dt; if(flashT>0)flashT-=dt;
  paddleA+=angDiff(targetA,paddleA)*(1-Math.exp(-dt*28));
  for(const e of escapers){ e.t+=dt; e.phase+=dt*7;
@@ -530,15 +549,16 @@ function step(now){
    if(state!=='playing'){ superBalls=[]; break; }
   }
   if(laserT>0){ laserT-=dt; laserTickT-=dt;
-   const la=paddleA, lx=CX+Math.cos(la)*(R-64), ly=CY+Math.sin(la)*(R-64);
-   const lvx=-Math.cos(la), lvy=-Math.sin(la);
+   const bm=laserBeam();
+   boxLased=boxAlive&&bm.tV>=0;
+   if(boxLased&&state==='playing') vaultHeat=Math.min(1,vaultHeat+dt/4);
    let lzHit=false;
    for(const b of blocks){ if(!b.alive)continue;
-    const t=(b.x-lx)*lvx+(b.y-ly)*lvy; if(t<0)continue;
-    const px=lx+lvx*t, py=ly+lvy*t, pdx=b.x-px, pdy=b.y-py;
-    if(pdx*pdx+pdy*pdy<(b.r+7)*(b.r+7)){ hitBlock(b,null,99); lzHit=true; if(state!=='playing')break; } }
+    const t=(b.x-bm.ox)*bm.dx+(b.y-bm.oy)*bm.dy; if(t<0)continue;
+    const px=bm.ox+bm.dx*t, py=bm.oy+bm.dy*t, pdx=b.x-px, pdy=b.y-py, rr=b.r+7, pd2=pdx*pdx+pdy*pdy;
+    if(pd2<rr*rr){ if(bm.tV>=0 && t-Math.sqrt(rr*rr-pd2)>=bm.tV) continue; hitBlock(b,null,99); lzHit=true; if(state!=='playing')break; } }
    if(lzHit) laserCrackle();
-   if(state==='playing'&&boxAlive&&laserTickT<=0){ laserTickT=0.22; boxHit(CX+(Math.random()*40-20),CY+(Math.random()*40-20)); laserCrackle(); }
+   if(state==='playing'&&boxAlive&&laserTickT<=0){ laserTickT=0.22-0.18*vaultHeat; boxHit(CX+(Math.random()*40-20),CY+(Math.random()*40-20)); laserCrackle(); }
    if(laserT<=0){ laserT=0; laserHumStop(); hud(); }
   }
   levelTime+=dt;
@@ -747,11 +767,17 @@ function draw(now){
   ctx.stroke(); ctx.restore(); } }
  for(const b of blocks) if(b.alive) drawBlock(b,now);
  for(const b of blocks){ if(!b.alive&&b.respawnT>0&&b.respawnT<=1.2){ ctx.save(); ctx.globalAlpha=0.18+0.15*Math.sin(now/55); ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.5; const s=b.r*1.66; ctx.beginPath(); ctx.roundRect(b.x-s/2,b.y-s/2,s,s,4); ctx.stroke(); ctx.restore(); } }
- if(boxAlive){ ctx.save(); if(boxShake>0)ctx.translate((Math.random()-0.5)*boxShake,(Math.random()-0.5)*boxShake); ctx.translate(CX,CY);
+ if(boxAlive){ ctx.save(); if(boxShake>0)ctx.translate((Math.random()-0.5)*boxShake,(Math.random()-0.5)*boxShake); if(boxLased&&!paused)ctx.translate((Math.random()-0.5)*15,(Math.random()-0.5)*15); ctx.translate(CX,CY);
   const grd=ctx.createLinearGradient(0,-BOX_HALF,0,BOX_HALF); grd.addColorStop(0,'#41527a'); grd.addColorStop(0.5,'#263354'); grd.addColorStop(1,'#131c33');
   ctx.fillStyle=grd; ctx.strokeStyle='#ffd166'; ctx.lineWidth=4; ctx.shadowColor='rgba(255,209,102,0.5)'; ctx.shadowBlur=15;
   ctx.beginPath(); ctx.roundRect(-BOX_HALF,-BOX_HALF,BOX_HALF*2,BOX_HALF*2,14); ctx.fill(); ctx.stroke(); ctx.shadowBlur=0;
   ctx.fillStyle='#ffd166'; for(const rx of [-BOX_HALF+12,BOX_HALF-12]) for(const ry of [-BOX_HALF+12,BOX_HALF-12]){ ctx.beginPath(); ctx.arc(rx,ry,3.4,0,6.29); ctx.fill(); }
+  if(vaultHeat>0.01){ const hg=ctx.createRadialGradient(0,0,6,0,0,BOX_HALF*1.3);
+   hg.addColorStop(0,'rgba(255,'+Math.round(150-90*vaultHeat)+',30,'+(0.78*vaultHeat).toFixed(3)+')');
+   hg.addColorStop(0.55,'rgba(255,70,10,'+(0.5*vaultHeat).toFixed(3)+')');
+   hg.addColorStop(1,'rgba(200,30,0,0)');
+   ctx.fillStyle=hg; ctx.beginPath(); ctx.roundRect(-BOX_HALF,-BOX_HALF,BOX_HALF*2,BOX_HALF*2,14); ctx.fill();
+   ctx.save(); ctx.strokeStyle='rgba(255,'+Math.round(130-70*vaultHeat)+',20,'+(0.9*vaultHeat).toFixed(3)+')'; ctx.lineWidth=4; ctx.shadowColor='rgba(255,80,15,0.95)'; ctx.shadowBlur=30*vaultHeat; ctx.beginPath(); ctx.roundRect(-BOX_HALF,-BOX_HALF,BOX_HALF*2,BOX_HALF*2,14); ctx.stroke(); ctx.restore(); }
   ctx.save(); ctx.translate(0,-30); ctx.font='900 36px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(255,209,102,0.92)'; ctx.shadowColor='rgba(255,209,102,0.55)'; ctx.shadowBlur=10; ctx.fillText('?',0,0); ctx.restore();
   const frac=boxMax?boxHP/boxMax:1; ctx.strokeStyle='rgba(8,10,18,0.7)'; ctx.lineWidth=2; ctx.beginPath();
   if(frac<0.75){ ctx.moveTo(-BOX_HALF+16,-BOX_HALF+2); ctx.lineTo(-BOX_HALF+36,10); ctx.lineTo(-BOX_HALF+20,BOX_HALF-14); }
@@ -873,14 +899,7 @@ function draw(now){
   ctx.globalAlpha=1;
  }
  if(laserT>0){ const la=paddleA, mx=CX+Math.cos(la)*(R-9), my=CY+Math.sin(la)*(R-9);
-  const tipx=CX+Math.cos(la)*(R-68), tipy=CY+Math.sin(la)*(R-68);
-  let ex=CX-Math.cos(la)*(R-6), ey=CY-Math.sin(la)*(R-6);
-  if(superT<=0){ const ea=la+Math.PI;
-   if((Math.abs(angDiff(ea,Math.PI/2))<GAP_HALF||crackList.some(ca=>Math.abs(angDiff(ea,ca))<CRACK_HALF))&&!platCover(ea,0)){
-    const bdx=-Math.cos(la), bdy=-Math.sin(la); let bt=1e9;
-    if(bdx>0.001)bt=Math.min(bt,(W-tipx)/bdx); if(bdx<-0.001)bt=Math.min(bt,(0-tipx)/bdx);
-    if(bdy>0.001)bt=Math.min(bt,(H-tipy)/bdy); if(bdy<-0.001)bt=Math.min(bt,(0-tipy)/bdy);
-    ex=tipx+bdx*bt; ey=tipy+bdy*bt; } }
+  const bm=laserBeam(); const tipx=bm.ox, tipy=bm.oy, ex=bm.ex, ey=bm.ey;
   const flick=0.75+Math.random()*0.45;
   ctx.save(); ctx.strokeStyle='rgba(56,189,248,0.35)'; ctx.lineWidth=13*flick; ctx.shadowColor='#38bdf8'; ctx.shadowBlur=24;
   ctx.beginPath(); ctx.moveTo(tipx,tipy); ctx.lineTo(ex,ey); ctx.stroke();
