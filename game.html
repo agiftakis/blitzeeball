@@ -71,7 +71,7 @@ let paddleA=Math.PI/2,targetA=Math.PI/2;
 let platTier=1,platCount=1;
 const GAP_HALF=0.52, MAXBALLS=96;
 let balls=[],blocks=[],birds=[],fallers=[],powerups=[],coins=[],particles=[],bullets=[];
-let blastT=0,fireT=0,cycle=1,blastMode=1,blastUnlocked=false,cannonT=0,cannonFireT=0,cannons=[];
+let blastT=0,fireT=0,cycle=1,blastMode=1,blastUnlocked=false,cannonT=0,cannonFireT=0,cannons=[],cannonSlide=0;
 let kaboomT=0,flashT=0,kaboomFlag=false,levelTime=0,nextTntAt=180;
 let superT=0,superAnnT=0,superBalls=[],playTime=0,nextBonusAt=150,platBonusT=0,platBonusMat='rubber',nextLaserAt=75,laserT=0,laserTickT=0,laserHum=null;
 let jet=null,missile=null,crackList=[],nextJetAt=120,smokes=[]; const CRACK_HALF=GAP_HALF*0.3;
@@ -274,7 +274,7 @@ document.addEventListener('pointerdown',()=>{ if(trackWanted&&!muted) tryPlayTra
 document.addEventListener('keydown',()=>{ if(trackWanted&&!muted) tryPlayTrack(); });
 function blockHP(L){ if(L.kind==='pipe')return 3+Math.floor(Math.random()*2); return L.hp; }
 function buildLevel(n){
- level=n; const L=LEVELS[n-1]; blocks=[];birds=[];fallers=[];powerups=[];coins=[];particles=[];balls=[];bullets=[];blastT=0;cannons=[];cannonT=0;blastMode=1;levelTime=0;nextTntAt=180;kaboomFlag=false;kaboomT=0;flashT=0;crackList=[];jet=null;missile=null;smokes=[];state='ready'; nextLaserAt=playTime+60+Math.random()*30; nextBonusAt=playTime+120+Math.random()*60; if(paused){ paused=false; setPausedUI(); }
+ level=n; const L=LEVELS[n-1]; blocks=[];birds=[];fallers=[];powerups=[];coins=[];particles=[];balls=[];bullets=[];blastT=0;cannons=[];cannonT=0;cannonSlide=0;blastMode=1;levelTime=0;nextTntAt=180;kaboomFlag=false;kaboomT=0;flashT=0;crackList=[];jet=null;missile=null;smokes=[];state='ready'; nextLaserAt=playTime+60+Math.random()*30; nextBonusAt=playTime+120+Math.random()*60; if(paused){ paused=false; setPausedUI(); }
  const sx=26.5,sy=24,cr=276,yOff=-32; let row=0;
  for(let y=-cr;y<=cr;y+=sy,row++){
   const off=(row%2)?sx/2:0;
@@ -437,6 +437,9 @@ window.addEventListener('blur',()=>pauseGame());
 function step(now){
  const dt=Math.min(0.033,(now-prev)/1000); prev=now;
  if(paused){ draw(now); requestAnimationFrame(step); return; }
+ const cannonSlideTarget=(laserT>0&&cannonT>0)?54:0;
+ cannonSlide+=(cannonSlideTarget-cannonSlide)*(1-Math.exp(-dt*11));
+ if(Math.abs(cannonSlideTarget-cannonSlide)<0.05)cannonSlide=cannonSlideTarget;
  if(kaboomT>0)kaboomT-=dt; if(flashT>0)flashT-=dt;
  paddleA+=angDiff(targetA,paddleA)*(1-Math.exp(-dt*28));
  for(const e of escapers){ e.t+=dt; e.phase+=dt*7;
@@ -889,10 +892,11 @@ function draw(now){
    ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.arc(0,-58,6,0,6.29); ctx.fill(); }
   ctx.restore(); }
  if(cannonT>0){ for(const p of platList()){ const mx=CX+Math.cos(p.a)*(R-9), my=CY+Math.sin(p.a)*(R-9);
+  const coff=(p.a===paddleA)?cannonSlide:0;
   ctx.save(); ctx.translate(mx,my); ctx.rotate(p.a-Math.PI/2);
-  if(CANNON_IMG.complete&&CANNON_IMG.naturalWidth){ ctx.drawImage(CANNON_IMG,-24,-56,48,48); }
-  else { ctx.fillStyle='#14171b'; ctx.strokeStyle='#8a8f99'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(-9,-46,18,34,6); ctx.fill(); ctx.stroke();
-   ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(0,-46,7,0,6.29); ctx.fill(); }
+  if(CANNON_IMG.complete&&CANNON_IMG.naturalWidth){ ctx.drawImage(CANNON_IMG,-24+coff,-56,48,48); }
+  else { ctx.fillStyle='#14171b'; ctx.strokeStyle='#8a8f99'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(-9+coff,-46,18,34,6); ctx.fill(); ctx.stroke();
+   ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(coff,-46,7,0,6.29); ctx.fill(); }
   ctx.restore(); } }
  for(const sb of superBalls){ const sr=sb.bigT>0?sb.r*2:sb.r;
   const g3=ctx.createRadialGradient(sb.x-sr*0.35,sb.y-sr*0.4,sr*0.15,sb.x,sb.y,sr);
