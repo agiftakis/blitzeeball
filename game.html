@@ -36,7 +36,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
  .hud{justify-content:center}
 }
 .stage{position:relative;line-height:0}
-#againBtn{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);display:none;background:#a3e635;color:#0c0c22;border:none;font-family:inherit;font-size:21px;font-weight:900;letter-spacing:.03em;padding:16px 42px;border-radius:999px;cursor:pointer;box-shadow:0 14px 44px rgba(163,230,53,.45);z-index:5}
+#againBtn{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);display:none;background:#a3e635;color:#0c0c22;border:none;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:.03em;padding:8px 21px;border-radius:999px;cursor:pointer;box-shadow:0 8px 24px rgba(163,230,53,.45);z-index:5}
 #againBtn:hover{filter:brightness(1.08)}
 #pauseBtn{background:linear-gradient(180deg,#1e2c66,#0c1533);border:1px solid #3a4f9e;border-radius:999px;padding:9px 16px;font-weight:800;letter-spacing:.02em;box-shadow:0 0 0 1px rgba(125,211,252,.10),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 #pauseBtn:hover{filter:brightness(1.18)}
@@ -1008,10 +1008,12 @@ function draw(now){
   ctx.font='600 19px system-ui'; ctx.fillStyle='rgba(255,255,255,0.92)';
   ctx.fillText('Next platform: '+MATS[MAT_CYCLE[(level-1)%4]].label,CX,CY+52); } }
  if(state==='gameover'){
-  ctx.fillStyle='#ff8fa3'; ctx.font='800 44px system-ui'; ctx.shadowColor='#c9184a'; ctx.shadowBlur=20;
-  ctx.fillText('GAME OVER',CX,CY-10); ctx.shadowBlur=0;
-  ctx.fillStyle='#ffffff'; ctx.font='800 30px system-ui';
-  ctx.fillText('Final score: '+finalScore,CX,CY+28); }
+  ctx.save(); ctx.translate(CX,CY-120); const gpu=1+0.07*Math.sin(now/160); ctx.scale(gpu,gpu);
+  ctx.font='900 88px system-ui'; ctx.textAlign='center';
+  ctx.shadowColor='#ff0033'; ctx.shadowBlur=26+12*Math.sin(now/160); ctx.lineWidth=4; ctx.strokeStyle='#4d0013';
+  ctx.fillStyle='#ff1e56'; ctx.fillText('GAME OVER',0,0); ctx.strokeText('GAME OVER',0,0); ctx.restore();
+  ctx.shadowBlur=0; ctx.fillStyle='#ffffff'; ctx.font='800 30px system-ui'; ctx.textAlign='center';
+  ctx.fillText('Final score: '+finalScore,CX,CY-78); }
  ctx.restore();
 }
 function pointer(e){ const r=cv.getBoundingClientRect();
