@@ -53,7 +53,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 </style></head><body><div class="wrap">
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1><span id="online" style="display:none"></span>
 <details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. The gold vault at the center is a mystery — nobody knows which creature is locked inside until it bursts, and when it does a SUPER BALL ROUND seals the gap while six red super balls tear through everything for 10 seconds and a whole swarm of creatures escapes. Catch the ⭐ PLATFORM BONUS for a free extra platform, and the 🔷 LASER BLAST to melt whatever your beam touches. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a> Need a breather? Hit <b>⏸ Pause</b> (or press P / Esc, or simply <b>click the game itself</b> — left or right mouse button — to pause and resume) — everything freezes exactly where it is, music included, and the game auto-pauses if you switch tabs.</p></details>
-<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 10</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
+<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
 <div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Hit ▶ RESUME — or click the game / press P or Esc — to resume</div></div></div></div>
 <div class="row">
 <button id="start">▶ Launch ball</button>
@@ -304,7 +304,7 @@ function launch(){ if(state!=='ready')return; const L=LEVELS[level-1],a=-Math.PI
  for(const b of balls){ b.vx=Math.cos(a)*L.speed; b.vy=Math.sin(a)*L.speed; }
  state='playing'; musicOn=true; startTrack(); if(level===8){ adamAnnT=2.6; playClip(ADAM_SND,1); } try{ac();}catch(e){} tone(440,660,0.09,'triangle',0.05); }
 function hud(){ $('level').textContent=LEVELS[level-1].name; $('score').textContent='Score '+score;
- $('inplay').textContent='Balls '+balls.length; $('lives').textContent='Lives '+lives;
+ $('inplay').textContent='Balls '+balls.length;
  $('left').textContent='Containers '+blocks.filter(b=>b.alive).length;
  $('plat').textContent='Platform: '+MATS[platformMat].label+(platCount>1?' ×'+platCount:'')+(platBonusT>0?' + BONUS '+Math.ceil(platBonusT)+'s':'')+(laserT>0?' · LASER '+Math.ceil(laserT)+'s':'')+(superT>0?' · SUPER BALL '+Math.ceil(superT)+'s':'');
  if(score>=2500000&&platTier<3){ platTier=3; platCount=3; sfx.clear(); $('msg').textContent='🏆 2,500,000 POINTS! A THIRD platform joins the rim — all three move as one!'; }
@@ -907,7 +907,7 @@ function draw(now){
   ctx.fillText(sub,14,52);
   ctx.textAlign='right'; ctx.font='19px system-ui';
   ctx.fillStyle='#ff5d7a';
-  ctx.fillText(lives>0?'❤'.repeat(Math.min(lives,5))+(lives>5?' ×'+lives:''):'LIVES 0',706,30);
+  ctx.fillText(lives>0?'❤'.repeat(Math.min(lives,5))+(lives>5?' ×'+lives:''):'LIVES 0',700,38);
  }
  ctx.lineCap='round';
  for(const p of platList()){
