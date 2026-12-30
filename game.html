@@ -63,6 +63,10 @@ button.on{background:#2e7d5b;border-color:#46b183}
 <script>
 "use strict";
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const fx=document.createElement('canvas'); fx.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9999'; document.body.appendChild(fx); const fctx=fx.getContext('2d');
+function fxSize(){ const dpr=Math.min(2,window.devicePixelRatio||1); fx.width=Math.round(innerWidth*dpr); fx.height=Math.round(innerHeight*dpr); fctx.setTransform(dpr,0,0,dpr,0,0); }
+fxSize(); addEventListener('resize',fxSize);
+function spawnLeaver(ball){ const rc=cv.getBoundingClientRect(); const s=rc.width/W; leavers.push({x:rc.left+ball.x*s,y:rc.top+ball.y*s,vx:ball.vx*s,vy:ball.vy*s,r:Math.max(3,ball.r*s),s}); }
 const $=id=>document.getElementById(id);
 let W=720,H=720,CX=360,CY=350,R=322;
 let level=1,score=0,lives=6,muted=false,state='ready',shake=0,musicOn=false;
@@ -70,7 +74,7 @@ let celebT=0,autoT=0,overT=0,finalScore=0,fwT=0,platformMat='standard';
 let paddleA=Math.PI/2,targetA=Math.PI/2;
 let platTier=1,platCount=1;
 const GAP_HALF=0.52, MAXBALLS=96;
-let balls=[],blocks=[],birds=[],fallers=[],powerups=[],coins=[],particles=[],bullets=[];
+let balls=[],blocks=[],birds=[],fallers=[],powerups=[],coins=[],particles=[],bullets=[],leavers=[];
 let blastT=0,fireT=0,cycle=1,blastMode=1,blastUnlocked=false,cannonT=0,cannonFireT=0,cannons=[],cannonSlide=0;
 let kaboomT=0,flashT=0,kaboomFlag=false,levelTime=0,nextTntAt=180;
 let superT=0,superAnnT=0,adamAnnT=0,shockT=0,superBalls=[],playTime=0,nextBonusAt=150,platBonusT=0,platBonusMat='rubber',nextLaserAt=75,laserT=0,laserTickT=0,laserHum=null;
@@ -482,6 +486,8 @@ function step(now){
   for(const b of blocks){ if(!b.alive)continue; const cdx=e.x-b.x, cdy=e.y-b.y, crr=b.r+e.size*0.24;
    if(cdx*cdx+cdy*cdy<crr*crr){ hitBlock(b,null,99); if(e.ouchT<=0){ creatureOuch(e); e.ouchT=0.16; } if(state==='celebrate')break; } } }
  escapers=escapers.filter(e=>e.x>-90&&e.x<W+90&&e.y>-90&&e.y<H+90);
+ for(const e of leavers){ e.vy+=1500*e.s*dt; e.x+=e.vx*dt; e.y+=e.vy*dt; }
+ leavers=leavers.filter(e=>e.x>-90&&e.x<innerWidth+90&&e.y>-90&&e.y<innerHeight+90);
  if(state==='ready'&&autoT>0){ autoT-=dt; if(autoT<=0)launch(); }
  if(state==='celebrate'){ celebT-=dt; fwT-=dt;
   if(fwT<=0){ firework(); fwT=0.32+Math.random()*0.2; }
@@ -522,7 +528,7 @@ function step(now){
      const na=ang+Math.PI+off*0.55; ball.vx=Math.cos(na)*sp; ball.vy=Math.sin(na)*sp;
      ball.x=CX+Math.cos(ang)*(R-ball.r-2); ball.y=CY+Math.sin(ang)*(R-ball.r-2);
     } else if(inGap||inCrack){
-     if(d-ball.r>R+6) loseBall(ball);
+     if(d-ball.r>R+6){ spawnLeaver(ball); loseBall(ball); }
     } else { const nx=dx/d,ny=dy/d,dot=ball.vx*nx+ball.vy*ny;
      if(dot>0){ ball.vx-=2*dot*nx; ball.vy-=2*dot*ny; }
      ball.x=CX+nx*(R-ball.r-1); ball.y=CY+ny*(R-ball.r-1); sfx.tick();
@@ -942,6 +948,9 @@ function draw(now){
   ctx.beginPath(); ctx.arc(sb.x,sb.y,sr,0,6.29); ctx.fill(); ctx.shadowBlur=0; }
  for(const ball of balls){ ctx.fillStyle='#ffffff'; ctx.shadowColor='#bfe9ff'; ctx.shadowBlur=14;
   ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,6.29); ctx.fill(); ctx.shadowBlur=0; }
+ fctx.clearRect(0,0,innerWidth,innerHeight);
+ for(const e of leavers){ fctx.fillStyle='#ffffff'; fctx.shadowColor='#bfe9ff'; fctx.shadowBlur=14;
+  fctx.beginPath(); fctx.arc(e.x,e.y,e.r,0,6.29); fctx.fill(); fctx.shadowBlur=0; }
  for(const e of escapers){ ctx.save(); ctx.translate(e.x,e.y);
   const flap=e.kind==='bird' ? 1+Math.sin(e.phase*2.6)*0.22 : e.kind==='bug' ? 1+Math.sin(e.phase*3.4)*0.12 : 1+Math.sin(e.phase*1.8)*0.07;
   ctx.rotate(Math.sin(e.phase*0.8)*0.3+e.spin*Math.sin(e.phase*0.5)*0.4);
