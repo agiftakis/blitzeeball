@@ -50,7 +50,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 </style></head><body><div class="wrap">
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1>
 <details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. The gold vault at the center is a mystery — nobody knows which creature is locked inside until it bursts, and when it does a SUPER BALL ROUND seals the gap while six red super balls tear through everything for 10 seconds and a whole swarm of creatures escapes. Catch the ⭐ PLATFORM BONUS for a free extra platform, and the 🔷 LASER BLAST to melt whatever your beam touches. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a> Need a breather? Hit <b>⏸ Pause</b> (or press P / Esc, or simply <b>click the game itself</b> — left or right mouse button — to pause and resume) — everything freezes exactly where it is, music included, and the game auto-pauses if you switch tabs.</p></details>
-<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 6</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
+<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 10</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
 <div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Hit ▶ RESUME — or click the game / press P or Esc — to resume</div></div></div></div>
 <div class="row">
 <button id="start">▶ Launch ball</button>
@@ -69,7 +69,7 @@ fxSize(); addEventListener('resize',fxSize);
 function spawnLeaver(ball){ const rc=cv.getBoundingClientRect(); const s=rc.width/W; leavers.push({x:rc.left+ball.x*s,y:rc.top+ball.y*s,vx:ball.vx*s,vy:ball.vy*s,r:Math.max(3,ball.r*s),s}); }
 const $=id=>document.getElementById(id);
 let W=720,H=720,CX=360,CY=350,R=322;
-let level=1,score=0,lives=6,muted=false,state='ready',shake=0,musicOn=false;
+let level=1,score=0,lives=10,muted=false,state='ready',shake=0,musicOn=false;
 let celebT=0,autoT=0,overT=0,finalScore=0,fwT=0,platformMat='standard';
 let paddleA=Math.PI/2,targetA=Math.PI/2;
 let platTier=1,platCount=1;
@@ -440,7 +440,7 @@ function kaboom(){
 }
 function levelTransition(){
  const reward=MAT_CYCLE[(level-1)%4];
- if(level<8){ level++; lives=Math.min(6,lives+1); }
+ if(level<8){ level++; lives=Math.min(10,lives+1); }
  else { level=1; cycle++; }
  platformMat=reward; buildLevel(level); autoT=0.9;
  $('msg').textContent=(cycle>1&&level===1?'Cycle '+cycle+' — ':'')+LEVELS[level-1].name+' — platform is now '+MATS[platformMat].label+'. Get ready…';
@@ -1019,7 +1019,7 @@ function pointer(e){ const r=cv.getBoundingClientRect();
  targetA=Math.atan2(y-CY,x-CX);
 }
 const againEl=document.getElementById('againBtn');
-function resetRun(){ level=1;score=0;lives=6;cycle=1;blastUnlocked=false;blastT=0;blastMode=1;cannonT=0;platformMat='standard'; platTier=1; platCount=1; playTime=0; nextBonusAt=150; nextLaserAt=75; nextJetAt=120; crackList=[]; jet=null; missile=null; smokes=[]; platBonusT=0; superT=0; superBalls=[]; if(laserT>0){ laserT=0; laserHumStop(); } againEl.style.display='none'; buildLevel(1); $('msg').textContent='New run — good luck!'; }
+function resetRun(){ level=1;score=0;lives=10;cycle=1;blastUnlocked=false;blastT=0;blastMode=1;cannonT=0;platformMat='standard'; platTier=1; platCount=1; playTime=0; nextBonusAt=150; nextLaserAt=75; nextJetAt=120; crackList=[]; jet=null; missile=null; smokes=[]; platBonusT=0; superT=0; superBalls=[]; if(laserT>0){ laserT=0; laserHumStop(); } againEl.style.display='none'; buildLevel(1); $('msg').textContent='New run — good luck!'; }
 againEl.addEventListener('click',()=>{ if(state==='gameover') resetRun(); });
 cv.addEventListener('pointermove',pointer);
 cv.addEventListener('pointerdown',e=>{ pointer(e); if(e.pointerType==='mouse'){ if(paused){ resumeGame(); return; } if(state==='playing'&&(e.button===0||e.button===2)){ pauseGame(); return; } } launch(); });
