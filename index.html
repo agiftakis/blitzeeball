@@ -81,6 +81,7 @@ footer .sp{flex:1}
   <br>
   <a class="playbtn" href="game.html" data-spotmeacoin>▶ PLAY GAME NOW</a>
   <p class="small">No download. No sign-up. No ads in your way. Plays right in your browser — desktop or phone.</p>
+  <p class="small" id="onlineNow" style="display:none">🟢 <span id="onlineNowN"></span> playing right now</p>
   <div class="creatures">
     <img src="assets/fish.png" alt="Goldfish">
     <img src="assets/parrot.png" alt="Parrot">
@@ -176,5 +177,18 @@ window.SpotMeACoinConfig = {
 </script>
 <script src="spotmeacoin.js"></script>
 <script defer src="/_vercel/insights/script.js"></script><!-- analytics-enabled -->
+<script>
+// Read-only "playing right now" line — a plain GET that never registers
+// this visit, so landing-page readers are never counted as players.
+// Shown only when at least one person is actually in the game.
+(function(){
+  var el=document.getElementById('onlineNow'), n=document.getElementById('onlineNowN');
+  if(!el||!n) return;
+  function check(){ fetch('/api/presence').then(function(r){ return r.json(); }).then(function(j){
+      if(typeof j.online==='number'&&j.online>=1){ n.textContent=j.online; el.style.display=''; }
+      else { el.style.display='none'; } }).catch(function(){ el.style.display='none'; }); }
+  check(); setInterval(check,60000);
+})();
+</script>
 </body>
 </html>

@@ -25,7 +25,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 .howto .sub{margin-top:8px}
 .hud span{font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#1e2c66,#0c1533);border:1px solid #3a4f9e;border-radius:999px;padding:6px 13px;box-shadow:0 0 0 1px rgba(125,211,252,.10),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 .hud span::before{margin-right:6px}
-#level::before{content:'🎯'}#score::before{content:'⭐'}#inplay::before{content:'🔵'}#lives::before{content:'❤️'}#left::before{content:'📦'}#mat::before{content:'⚡'}
+#level::before{content:'🎯'}#score::before{content:'⭐'}#inplay::before{content:'🔵'}#lives::before{content:'❤️'}#left::before{content:'📦'}#mat::before{content:'⚡'}#online::before{content:'🟢'}
 #score{border-color:#a98a2d;box-shadow:0 0 0 1px rgba(250,204,21,.18),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 #lives{border-color:#9e3a5c;box-shadow:0 0 0 1px rgba(251,113,133,.16),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 @media (min-width:900px){
@@ -50,7 +50,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 </style></head><body><div class="wrap">
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1>
 <details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. The gold vault at the center is a mystery — nobody knows which creature is locked inside until it bursts, and when it does a SUPER BALL ROUND seals the gap while six red super balls tear through everything for 10 seconds and a whole swarm of creatures escapes. Catch the ⭐ PLATFORM BONUS for a free extra platform, and the 🔷 LASER BLAST to melt whatever your beam touches. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a> Need a breather? Hit <b>⏸ Pause</b> (or press P / Esc, or simply <b>click the game itself</b> — left or right mouse button — to pause and resume) — everything freezes exactly where it is, music included, and the game auto-pauses if you switch tabs.</p></details>
-<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 10</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
+<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 10</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span><span id="online" style="display:none"></span></div>
 <div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Hit ▶ RESUME — or click the game / press P or Esc — to resume</div></div></div></div>
 <div class="row">
 <button id="start">▶ Launch ball</button>
@@ -1047,4 +1047,21 @@ window.SpotMeACoinConfig = {
 </script>
 <script src="spotmeacoin.js"></script>
 <script defer src="/_vercel/insights/script.js"></script><!-- analytics-enabled -->
+<script>
+// Live "players online" badge — heartbeat to /api/presence every 30s while
+// the tab is visible. The ID is a random per-visit value kept only in
+// memory; nothing personal is sent or stored. If the counter can't be
+// reached, the badge hides rather than showing a wrong number.
+(function(){
+  var chip=document.getElementById('online'); if(!chip) return;
+  var sid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('s'+Math.random().toString(36).slice(2)+Date.now().toString(36));
+  function show(n){ if(typeof n==='number'){ chip.textContent=(n===1?'1 player online':n+' players online'); chip.style.display=''; } else { chip.style.display='none'; } }
+  function ping(){ if(document.hidden) return;
+    fetch('/api/presence',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:sid})})
+      .then(function(r){ return r.json(); }).then(function(j){ show(j.online); }).catch(function(){ show(null); }); }
+  ping(); setInterval(ping,30000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) ping(); });
+  window.addEventListener('pagehide',function(){ try{ navigator.sendBeacon('/api/presence', new Blob([JSON.stringify({id:sid,bye:1})],{type:'application/json'})); }catch(e){} });
+})();
+</script>
 </body></html>
