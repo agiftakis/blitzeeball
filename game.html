@@ -63,7 +63,7 @@ button.on{background:#2e7d5b;border-color:#46b183}
 <script>
 "use strict";
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-const fx=document.createElement('canvas'); fx.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9999'; document.body.appendChild(fx); const fctx=fx.getContext('2d');
+const fx=document.createElement('canvas'); fx.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;background:transparent;border-radius:0;margin:0;padding:0;pointer-events:none;z-index:9999'; document.body.appendChild(fx); const fctx=fx.getContext('2d');
 function fxSize(){ const dpr=Math.min(2,window.devicePixelRatio||1); fx.width=Math.round(innerWidth*dpr); fx.height=Math.round(innerHeight*dpr); fctx.setTransform(dpr,0,0,dpr,0,0); }
 fxSize(); addEventListener('resize',fxSize);
 function spawnLeaver(ball){ const rc=cv.getBoundingClientRect(); const s=rc.width/W; leavers.push({x:rc.left+ball.x*s,y:rc.top+ball.y*s,vx:ball.vx*s,vy:ball.vy*s,r:Math.max(3,ball.r*s),s}); }
