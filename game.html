@@ -17,15 +17,17 @@ canvas{display:block;width:100%;aspect-ratio:1/1;background:#050a1e;border-radiu
 button{background:#1b2a63;color:#fff;border:1px solid #3a4f9e;border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer}
 button.on{background:#2e7d5b;border-color:#46b183}
 .note{font-size:13px;line-height:1.5;opacity:.9;margin-top:10px}
+#msg{min-height:59px}
 .hlogo{height:56px;width:56px;border-radius:14px;vertical-align:-16px;margin-right:10px;box-shadow:0 6px 24px rgba(56,189,248,.35)}
 .howto{margin:2px 0 8px}
 .howto summary{display:inline-block;cursor:pointer;background:#101a3d;border:1px solid #26356e;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;color:#bcd2ff;list-style:none}
 .howto summary::-webkit-details-marker{display:none}
 .howto[open] summary{background:#1b2a63;color:#fff}
 .howto .sub{margin-top:8px}
-.hud span{font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#1e2c66,#0c1533);border:1px solid #3a4f9e;border-radius:999px;padding:6px 13px;box-shadow:0 0 0 1px rgba(125,211,252,.10),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+.hud span{font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#1e2c66,#0c1533);border:1px solid #3a4f9e;border-radius:999px;padding:6px 13px;box-shadow:0 0 0 1px rgba(125,211,252,.10),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16);white-space:nowrap}
 .hud span::before{margin-right:6px}
-#level::before{content:'🎯'}#score::before{content:'⭐'}#inplay::before{content:'🔵'}#lives::before{content:'❤️'}#left::before{content:'📦'}#mat::before{content:'⚡'}#online::before{content:'🟢'}
+#level::before{content:'🎯'}#score::before{content:'⭐'}#inplay::before{content:'🔵'}#lives::before{content:'❤️'}#left::before{content:'📦'}#mat::before{content:'⚡'}#online::before{content:'🟢';margin-right:6px}
+#online{position:absolute;top:10px;right:10px;z-index:4;pointer-events:none;background:rgba(6,12,34,.78);border:1px solid rgba(74,222,128,.5);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em;padding:6px 12px;border-radius:999px;line-height:1.2;box-shadow:0 4px 14px rgba(2,6,23,.55)}
 #score{border-color:#a98a2d;box-shadow:0 0 0 1px rgba(250,204,21,.18),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 #lives{border-color:#9e3a5c;box-shadow:0 0 0 1px rgba(251,113,133,.16),0 4px 14px rgba(2,6,23,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 @media (min-width:900px){
@@ -50,8 +52,8 @@ button.on{background:#2e7d5b;border-color:#46b183}
 </style></head><body><div class="wrap">
 <h1><img class="hlogo" src="assets/logo-icon.png" alt="BlitzeeBall icon">BlitzeeBall</h1>
 <details class="howto"><summary>❓ How to play</summary><p class="sub">Breakout, turned inside out. Move the mouse (or drag) and the platform races around the ENTIRE circle to your pointer — cover the bottom gap, or chase a ball anywhere on the rim. Keep at least ONE ball in the sphere; the run ends only when the last ball slips out. Smash your score past 1,000,000 and a second platform at half the main platform's length joins the rim 180° across — past 2,500,000 a third, at 70% length, joins at 120° spacing, all moving as one. Lose a life and you lose an extra platform. The gold vault at the center is a mystery — nobody knows which creature is locked inside until it bursts, and when it does a SUPER BALL ROUND seals the gap while six red super balls tear through everything for 10 seconds and a whole swarm of creatures escapes. Catch the ⭐ PLATFORM BONUS for a free extra platform, and the 🔷 LASER BLAST to melt whatever your beam touches. <a href="index.html" style="color:#7dd3fc">Full rules &amp; features</a> Need a breather? Hit <b>⏸ Pause</b> (or press P / Esc, or simply <b>click the game itself</b> — left or right mouse button — to pause and resume) — everything freezes exactly where it is, music included, and the game auto-pauses if you switch tabs.</p></details>
-<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 10</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span><span id="online" style="display:none"></span></div>
-<div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Hit ▶ RESUME — or click the game / press P or Esc — to resume</div></div></div></div>
+<div class="hud"><span id="level">Level 1 · Glass cubes &amp; goldfish</span><span id="score">Score 0</span><span id="inplay">Balls 1</span><span id="lives">Lives 10</span><span id="left">Containers 0</span><span id="plat">Platform: standard</span></div>
+<div class="stage"><canvas id="game" width="720" height="720" aria-label="BlitzeeBall game"></canvas><span id="online" style="display:none"></span><button id="againBtn" data-spotmeacoin type="button">▶ PLAY AGAIN</button><div id="pauseOverlay"><div class="pbox"><div class="ptitle">⏸ PAUSED</div><button id="resumeBtn" type="button">▶ RESUME</button><div class="phint">Hit ▶ RESUME — or click the game / press P or Esc — to resume</div></div></div></div>
 <div class="row">
 <button id="start">▶ Launch ball</button>
 <button id="restart">↻ Restart level</button>
